@@ -141,6 +141,7 @@ const state = {
   playheadStep: -1,
   lastAgentSync: 0,
   activeTab: null,
+  touchActive: false, // finger is playing the stage/pad — hands must not override it
 };
 
 // Tuning tables (TuneJS-style) — cent offsets per semitone from the root.
@@ -488,7 +489,7 @@ function updateMusic(now) {
 
   const { ctx, master, filter } = state.audio;
   const t = ctx.currentTime;
-  if (now - state.lastRightSeen > HAND_LOST_MS) state.volumeTarget = 0;
+  if (!state.touchActive && now - state.lastRightSeen > HAND_LOST_MS) state.volumeTarget = 0;
   master.gain.setTargetAtTime(state.volumeTarget * MAX_VOLUME, t, 0.06);
   filter.frequency.setTargetAtTime(state.filterHz, t, 0.08);
 
@@ -659,14 +660,18 @@ function processFrame(now) {
   const leftLm = lefts[0] ?? null;
   const rightLm = rights[0] ?? null;
 
-  if (leftLm) {
+  if (state.touchActive) {
+    // Touch is playing — keep its chord/volume/filter, still draw the hands.
+  } else if (leftLm) {
     stabilize(state.left, classifyLeftHand(leftLm));
   } else {
     state.left.candidateKey = null;
     state.left.count = 0;
   }
 
-  if (rightLm) {
+  if (state.touchActive) {
+    // see above
+  } else if (rightLm) {
     const right = classifyRightHand(rightLm);
     stabilize(state.right, { voicing: right.voicing, octave: right.octave });
     state.volumeTarget = right.volume;
@@ -765,13 +770,19 @@ async function startCamera() {
   try {
     let stream;
     try {
+      // Phones/tablets: 640x480 is plenty for hand landmarks and far
+      // kinder to battery/thermals than 720p. Desktop keeps 720p.
+      const coarse = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
+      const videoSize = coarse
+        ? { width: { ideal: 640 }, height: { ideal: 480 } }
+        : { width: { ideal: 1280 }, height: { ideal: 720 } };
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        video: { ...videoSize, facingMode: 'user' },
         audio: false,
       });
     } catch {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: { ...videoSize },
         audio: false,
       });
     }
@@ -1890,6 +1901,7 @@ function initControls() {
   initSampleUI();
 
   startButton.addEventListener('click', toggleCamera);
+  initTouchPlay();
 
   recordButton.addEventListener('click', async () => {
     // The click itself is a user gesture, so the audio graph may start here.
@@ -1933,6 +1945,110 @@ function initControls() {
     state.audio?.ctx.close();
     vizInstance?.dispose();
   });
+}
+
+
+/* ---------- Touch play (phone/tablet equivalent of hands + keyboard) ----------
+   Chord pads I-VII = left hand / keys 1-7 (hold to sound, release to stop).
+   Dragging on the stage: tap x picks the chord degree (7 zones), drag y is
+   volume (right-wrist height), drag x sweeps the filter (right-wrist tilt).
+   Drums button = Space. Mouse pointers are ignored — desktop is unchanged.
+   Stage CSS sets touch-action:none so playing never scrolls/zooms the page. */
+function initTouchPlay() {
+  const pad = $('touchPad');
+  const chordBtns = Array.from(document.querySelectorAll('.touch-chord'));
+  const drumsBtn = $('touchDrums');
+  let activePointer = null;
+
+  const playTouch = (degree, volume, filterHz) => {
+    if (!ensureAudio()) return;
+    if (state.audio?.ctx.state === 'suspended') state.audio.ctx.resume();
+    const minor = state.left.value?.minor ?? false;
+    state.left.value = { degree, minor };
+    if (!state.right.value) state.right.value = { voicing: 3, octave: 0 };
+    state.musicSignature = '';
+    state.touchActive = true;
+    state.volumeTarget = clamp(volume, 0, 1);
+    state.filterHz = clamp(filterHz, 250, 6000);
+    state.lastRightSeen = performance.now();
+    chordBtns.forEach((b) => b.classList.toggle('is-active', Number(b.dataset.degree) === degree));
+    setStatus(`Touch · ${minor ? ROMAN[degree].toLowerCase() : ROMAN[degree]}`);
+    updateMusic(performance.now());
+  };
+
+  const releaseTouch = () => {
+    if (!state.touchActive) return;
+    state.touchActive = false;
+    activePointer = null;
+    state.volumeTarget = 0;
+    chordBtns.forEach((b) => b.classList.remove('is-active'));
+    updateMusic(performance.now());
+  };
+
+  // Chord pads: press-and-hold.
+  chordBtns.forEach((btn) => {
+    btn.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      btn.setPointerCapture?.(event.pointerId);
+      playTouch(Number(btn.dataset.degree), 0.75, 2400);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) =>
+      btn.addEventListener(type, releaseTouch)
+    );
+    btn.addEventListener('contextmenu', (event) => event.preventDefault());
+  });
+
+  if (drumsBtn) {
+    drumsBtn.addEventListener('click', () => {
+      ensureAudio();
+      setAgentEnabled('drums', !state.agentFlags.drums);
+      drumsBtn.classList.toggle('is-active', state.agentFlags.drums);
+      drumsBtn.setAttribute('aria-pressed', String(state.agentFlags.drums));
+      setStatus(state.agentFlags.drums ? 'Drums on' : 'Drums off');
+    });
+  }
+
+  // Stage drag (touch/pen only). Buttons/links inside the stage keep taps.
+  const stagePoint = (event) => {
+    const rect = stage.getBoundingClientRect();
+    return {
+      x: clamp((event.clientX - rect.left) / Math.max(1, rect.width), 0, 1),
+      y: clamp((event.clientY - rect.top) / Math.max(1, rect.height), 0, 1),
+    };
+  };
+  let dragDegree = 0;
+  stage.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse') return;
+    if (event.target.closest('button, a, input, select')) return;
+    if (activePointer !== null) return; // one playing finger at a time
+    event.preventDefault();
+    activePointer = event.pointerId;
+    stage.setPointerCapture?.(event.pointerId);
+    const { x, y } = stagePoint(event);
+    dragDegree = Math.min(6, Math.floor(x * 7));
+    playTouch(dragDegree, 1 - y, 250 * Math.pow(24, x)); // 250 Hz -> 6 kHz
+  });
+  stage.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== activePointer || !state.touchActive) return;
+    event.preventDefault();
+    const { x, y } = stagePoint(event);
+    playTouch(dragDegree, 1 - y, 250 * Math.pow(24, x));
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) =>
+    stage.addEventListener(type, (event) => {
+      if (event.pointerId === activePointer) releaseTouch();
+    })
+  );
+  // iOS Safari pinch gestures on the playing surface must not zoom the page.
+  stage.addEventListener('gesturestart', (event) => event.preventDefault());
+  stage.addEventListener('contextmenu', (event) => {
+    if (state.touchActive) event.preventDefault();
+  });
+  // Never leave a stuck note when the tab/app is backgrounded mid-touch.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseTouch();
+  });
+  void pad;
 }
 
 initControls();

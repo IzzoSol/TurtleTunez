@@ -98,6 +98,18 @@ src/visualizer.js      2D cymatics canvas
 server.cjs             static server with COOP/COEP headers (port 5173)
 ```
 
+## Mobile / touch
+
+TurtleTunez plays on phones and tablets, with or without the camera:
+
+- **Tap the intro** anywhere to enter; AgenC links stay thumb-sized.
+- **Chord pads I–VII** (bottom of the stage) = left hand / keys `1–7`: hold to sound, release to stop.
+- **Touch & drag the stage**: tap position picks the chord, drag up = louder (right-wrist height), drag sideways = filter sweep (right-wrist tilt). Playing never scrolls or zooms the page.
+- **🥁 Drums button** = Space. Panels become a bottom sheet above a bottom tab bar; every control is a 44px+ tap target.
+- Camera still works on mobile (front camera, 640×480 for battery); `prefers-reduced-motion` is respected and the intro/visualizer render at capped resolution on coarse pointers.
+
+Test on a phone: open https://izzosol.github.io/TurtleTunez/ (after merge), tap through the intro, hold a chord pad, drag the stage, toggle drums, open each bottom panel.
+
 ## Local development
 
 ```bash
