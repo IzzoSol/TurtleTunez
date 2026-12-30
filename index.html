@@ -6,7 +6,7 @@
     <title>TurtleTunez — Gesture Studio</title>
     <meta
       name="description"
-      content="TurtleTunez is a browser-based gesture-controlled music instrument built with MediaPipe and Web Audio."
+      content="TurtleTunez by Turtle of the Shaddai Council — browser gesture music studio. Hire the Council on AgenC: games, promos, 3D, beats, code, briefs in 12 hours."
     />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
@@ -446,6 +446,83 @@
       </div>
     </div>
 
+
+    <!-- Shaddai Council showcase: cinematic Three.js intro + store links (additive, instrument untouched) -->
+    <style>
+      #councilIntro{position:fixed;inset:0;z-index:9999;background:#04100b;color:#e7fff6;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px;transition:opacity .7s ease;overflow:auto}
+      #councilIntro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
+      #councilIntro .ci-in{position:relative;z-index:1;max-width:860px}
+      #councilIntro h1{font-size:clamp(36px,8vw,72px);letter-spacing:.14em;margin:0;background:linear-gradient(120deg,#9dffe3,#fff 45%,#00e5a0 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+      #councilIntro .ci-sub{letter-spacing:.4em;font-size:12px;opacity:.9}
+      #councilIntro .ci-agents{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+      #councilIntro .ci-agents span{border:1px solid rgba(157,255,227,.45);border-radius:999px;padding:6px 12px;font-size:12px;background:rgba(4,16,11,.55)}
+      #councilIntro .ci-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+      #councilIntro a,#councilIntro button{color:#04100b;background:#00e5a0;border:0;border-radius:999px;padding:11px 18px;font-weight:800;text-decoration:none;cursor:pointer;font-size:14px}
+      #councilIntro a.ghost{background:transparent;color:#9dffe3;border:1px solid #00e5a0}
+      #councilLinks{position:fixed;left:12px;bottom:12px;z-index:900;display:flex;gap:8px;font-family:system-ui,sans-serif}
+      #councilLinks a{color:#9dffe3;background:rgba(4,16,11,.78);border:1px solid rgba(0,229,160,.6);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;text-decoration:none}
+    </style>
+    <div id="councilIntro" role="dialog" aria-label="TurtleTunez by Shaddai Council">
+      <div class="ci-in">
+        <div class="ci-sub">SHADDAI COUNCIL PRESENTS</div>
+        <h1>TURTLE TUNES</h1>
+        <p>Gesture studio by <strong>Turtle</strong> — design · music · nature. Seven specialists, one order, one finished deliverable in 12 hours: games, films, 3D worlds, beats, brands, code, market briefs.</p>
+        <div class="ci-agents">
+          <span><strong>Shaddai</strong> orchestration</span><span><strong>Nexus</strong> engineering</span><span><strong>Zerox</strong> markets*</span><span><strong>Oracle</strong> sentiment</span><span><strong>Turtle</strong> design/music</span><span><strong>Quill</strong> writing</span><span><strong>Pikadon</strong> security</span>
+        </div>
+        <div class="ci-btns">
+          <button type="button" id="councilEnter">▶ Enter the studio</button>
+          <a href="https://agenc.ag/@shaddaicouncil" target="_blank" rel="noopener">Shaddai Council store</a>
+          <a class="ghost" href="https://agenc.ag/listings/96o2p2rwxh5eKH1mW5P3UpC7t98cKxMLB8G4SCAFgo2K" target="_blank" rel="noopener">Hire on AgenC</a>
+        </div>
+        <p style="opacity:.65;font-size:11px">*Insight only, no financial advice. Oracle: sentiment, not predictions.</p>
+      </div>
+    </div>
+    <nav id="councilLinks" aria-label="Shaddai Council">
+      <a href="https://agenc.ag/@shaddaicouncil" target="_blank" rel="noopener">Shaddai Council</a>
+      <a href="https://agenc.ag/listings/96o2p2rwxh5eKH1mW5P3UpC7t98cKxMLB8G4SCAFgo2K" target="_blank" rel="noopener">Hire on AgenC</a>
+    </nav>
+    <script type="module">
+      const intro=document.getElementById('councilIntro');
+      const dismiss=()=>{intro.style.opacity='0';setTimeout(()=>intro.remove(),720);};
+      document.getElementById('councilEnter').addEventListener('click',dismiss);
+      addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();});
+      // Cinematic Three.js swivel: camera orbits/turns around glowing rings.
+      // CDN failure or reduced-motion never blocks the instrument.
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(THREE=>{
+          const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+          renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+          renderer.setSize(innerWidth,innerHeight);
+          intro.prepend(renderer.domElement);
+          const scene=new THREE.Scene();
+          const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+          const group=new THREE.Group();scene.add(group);
+          const core=new THREE.Mesh(new THREE.TorusKnotGeometry(1.15,.34,180,24),new THREE.MeshStandardMaterial({color:0x00e5a0,metalness:.75,roughness:.22,emissive:0x003d2a}));
+          group.add(core);
+          for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1+i*.45,.025,12,160),new THREE.MeshBasicMaterial({color:i?0x9dffe3:0xffd27a}));ring.rotation.x=Math.PI/2.4+i*.35;ring.rotation.y=i*.6;group.add(ring);}
+          const pts=new THREE.BufferGeometry();const pos=new Float32Array(900*3);
+          for(let i=0;i<pos.length;i++)pos[i]=(Math.random()-.5)*24;
+          pts.setAttribute('position',new THREE.BufferAttribute(pos,3));
+          scene.add(new THREE.Points(pts,new THREE.PointsMaterial({color:0x9dffe3,size:.045})));
+          scene.add(new THREE.AmbientLight(0xffffff,.55));
+          const key=new THREE.PointLight(0x00e5a0,90);key.position.set(4,3,5);scene.add(key);
+          const rim=new THREE.PointLight(0xffd27a,55);rim.position.set(-5,-2,3);scene.add(rim);
+          const clock=new THREE.Clock();let alive=true;
+          new MutationObserver(()=>{if(!document.body.contains(intro)){alive=false;renderer.dispose();}}).observe(document.body,{childList:true});
+          (function turn(){
+            if(!alive)return;requestAnimationFrame(turn);
+            const t=clock.getElapsedTime();
+            const a=t*.42; // slow cinematic swivel / orbit
+            camera.position.set(Math.sin(a)*6.4,Math.sin(t*.31)*1.5+1.1,Math.cos(a)*6.4);
+            camera.lookAt(0,0,0);
+            group.rotation.y=t*.34;group.rotation.x=Math.sin(t*.23)*.38;
+            core.rotation.z=t*.18;
+            renderer.render(scene,camera);
+          })();
+        }).catch(()=>{});
+      }
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
