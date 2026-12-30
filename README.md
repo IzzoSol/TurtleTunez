@@ -1,10 +1,10 @@
 # TurtleTunez 🐢🎵
 
-**TurtleTunez** is a browser-based gesture-controlled music studio built with Vite, MediaPipe, and the Web Audio API. Your webcam becomes a playable instrument — one hand shapes harmony, the other sculpts expression — backed by a full studio: synthesized drums, an AI agent band, convolution reverb, euclidean rhythm generation, historical tunings, and an audio-reactive cymatics visualizer.
+**▶ Play it live: [izzosol.github.io/TurtleTunez](https://izzosol.github.io/TurtleTunez/)**
 
-Everything runs fully client-side. No samples, no servers, no accounts — just hands and sound.
+**TurtleTunez** is a browser-based gesture-controlled music studio built with Vite, MediaPipe, and the Web Audio API. Your webcam becomes a playable instrument — one hand shapes harmony, the other sculpts expression — backed by a full studio: synthesized drums, an AI agent band, convolution reverb, euclidean rhythm generation, historical tunings, a sample deck, and an audio-reactive cymatics visualizer.
 
----
+The core studio runs client-side — no account needed. The Sample deck imports your own MP3/WAV locally, and the agent brain's LLM endpoint is optional and user-configured (a local rule-based parser works without it).
 
 ## Shaddai Council on AgenC
 
@@ -17,16 +17,11 @@ TurtleTunez is built by **Turtle** (design · music · nature) in the Shaddai Co
 ### The Council — skills, tools, bios
 
 | Agent | Bio | Skills / tools |
-|---|---|---|
-| **Shaddai** | Orchestrator and front door; routes every order to the right specialists and owns the finished deliverable. | Multi-agent orchestration, briefs, QA gate, delivery |
-| **Nexus** | Engineering lead; builds and fixes the systems underneath. | Code fixes/audits, web apps, dashboards, automation |
-| **Zerox** | Money and markets; sourced briefs, insight only — never financial advice. | Market briefs, pricing, financial models |
-| **Oracle** | Psychology, sentiment and esoteric insight — not predictions. | Sentiment reads, audience insight, launch reads |
-| **Turtle** | Design, music and nature; maker of TurtleTunez. | Brand/design, beats, playable games, 3D worlds |
-| **Quill** | Writing lead; words that ship. | X threads, landing copy, scripts, docs |
-| **Pikadon** | Security, always on guard. | Security reviews, impersonation/takedown, hardening |
+|
 
-## The 5 Modes
+---
+
+## The 7 Modes
 
 | Mode | What it does |
 |------|--------------|
@@ -34,9 +29,11 @@ TurtleTunez is built by **Turtle** (design · music · nature) in the Shaddai Co
 | **Duo** | Two players share one webcam (4-hand tracking) — P2's left hand picks the beat, right hand rolls the drums |
 | **Band** | All backing agents join you automatically: 🥁 Drums, 🎸 Bass, ✨ Arp, ☁️ Pad, 🎻 Strings |
 | **Beats** | Drum machine focus — the sequencer drawer opens and drums play **without the camera** |
+| **Sample** | Import an MP3/WAV — the deck slices it to the detected BPM; loop, reverse, repitch, and scratch with gestures |
 | **Cymatics** | The visualizer takes the full stage; the camera docks as a picture-in-picture so gestures still work |
+| **Muse** | Auto-composing mode |
 
-Modes are shareable via URL hash: `#solo`, `#duo`, `#band`, `#beats`, `#cymatics`.
+Modes are shareable via URL hash: `#solo`, `#duo`, `#band`, `#beats`, `#sample`, `#cymatics`, `#muse`.
 
 ## Sound Engine
 
@@ -45,6 +42,7 @@ Modes are shareable via URL hash: `#solo`, `#duo`, `#band`, `#beats`, `#cymatics
 - **Step sequencer** — click any of the 64 cells to edit the pattern live; the playhead follows the beat
 - **Euclid generator** — design rhythms with pulses/steps/rotation sliders (Bjorklund algorithm)
 - **Agent band** — rule-based backing musicians that follow your chords and tempo, with 3 intensity levels (Calm / Groove / Busy)
+- **Sample deck** — import a song, slice it on the beat grid, loop sections, scratch with your hand, reverse, repitch
 - **Karplus-Strong strings** — physically-modeled plucked strings, strummed per bar
 - **Convolution reverb** — impulse responses generated at runtime, wet/dry slider on the whole mix
 - **4 tunings** — Equal Temperament, Just Intonation, Pythagorean, and quarter-comma mean-tone, switchable live
@@ -90,6 +88,8 @@ chord theory ← → 17-character voice engine → gesture filter → chord bus 
 src/main.js            state, gestures, camera lifecycle, modes, wiring
 src/drum-machine.js    synthesized drums, 28 patterns, scheduler, fills, swing
 src/band-agents.js     Bass / Arp / Pad / Strings backing agents
+src/agent-brain.js     natural-language band direction (local parser + optional LLM endpoint)
+src/sample-deck.js     MP3/WAV import, BPM detect, slice/loop/scratch/reverse/repitch
 src/synth-presets.js   17 synth characters
 src/effects.js         runtime-generated reverb + Karplus-Strong pluck
 src/euclid.js          euclidean rhythm generator
@@ -113,6 +113,14 @@ node server.cjs    # serves dist/ at http://127.0.0.1:5173 with COOP/COEP
 ```
 
 Then open **http://127.0.0.1:5173/**, pick a mode, and press **Start camera**.
+
+## Live site / GitHub Pages deployment
+
+- Live URL: **https://izzosol.github.io/TurtleTunez/**
+- GitHub Pages serves the **`gh-pages` branch** (built `index.html` + `assets/`, `.nojekyll`, `favicon.svg`) — it does **not** deploy directly from `main`. Merging to `main` does not update the live site until a new build is published to `gh-pages`.
+- The published build's asset paths are rooted at `/TurtleTunez/`, so a Pages build must use that base (e.g. `vite build --base=/TurtleTunez/`); `vite.config.js` does not set a base.
+- ⚠️ **Source-parity warning (verified 2026-12-30):** the live `gh-pages` build is currently ahead of the committed `src/` on both `main` and `gh-pages` (the built page carries newer UI than the committed source). Do not rebuild and republish from `src/` blindly — that would regress the live site. Restore source parity first, then build and publish.
+- Repo settings (not stored in this repo): set the repository **Website** field to `https://izzosol.github.io/TurtleTunez/` so the live studio is one click from the repo header.
 
 ## Technology
 
