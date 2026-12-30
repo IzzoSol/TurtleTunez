@@ -1971,3 +1971,388 @@ body.layout-expand .drawer-panel > * {
     transform: translateY(0);
   }
 }
+
+/* ============================ Mobile / touch ============================
+   Additive only: desktop layout above is untouched. Phones/tablets get
+   a bottom tab bar + bottom-sheet drawer, 44px+ tap targets, a touch
+   play pad, and a stage that never scrolls/zooms while playing. */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior: none; /* no pull-to-refresh mid-performance */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  height: 100vh;
+  height: 100dvh; /* mobile browser chrome show/hide without jump */
+}
+
+button,
+a,
+select,
+input,
+summary {
+  touch-action: manipulation; /* no double-tap zoom delay on controls */
+}
+
+/* Playing surface: finger drags are music, not scroll/pinch-zoom.
+   (Page zoom stays available everywhere else.) */
+.stage {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-hint {
+  display: none;
+}
+
+/* Touch play pad — hidden on desktop, shown for coarse pointers/small screens */
+.touch-pad {
+  display: none;
+  position: absolute;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 12;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.touch-chords {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.touch-chord,
+.touch-drums {
+  min-height: 56px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: rgba(10, 16, 28, 0.78);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 0.85rem;
+  touch-action: none; /* hold-to-play must not scroll */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-drums {
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.touch-chord.is-active,
+.touch-drums.is-active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #071522;
+  border-color: transparent;
+}
+
+@media (pointer: coarse), (max-width: 820px) {
+  .touch-pad {
+    display: flex;
+  }
+
+  .touch-hint {
+    display: block;
+  }
+
+  /* Status badge clears the touch pad */
+  .status-badge {
+    max-width: calc(100vw - 32px);
+  }
+
+  .viz-hint {
+    bottom: 84px;
+    white-space: normal;
+    text-align: center;
+    width: 90%;
+  }
+
+  .stage[data-mode='cymatics'] .camera-wrap {
+    bottom: 84px;
+  }
+}
+
+@media (max-width: 820px) {
+  /* Top bar stacks: brand + actions, then a scrollable mode row */
+  .topbar {
+    padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px
+      max(12px, env(safe-area-inset-left));
+    gap: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-text span {
+    display: none;
+  }
+
+  .topbar-right {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .bpm-pill {
+    padding: 4px 10px;
+    min-height: 44px;
+  }
+
+  .bpm-pill input {
+    width: 40px;
+    font-size: 16px; /* <16px makes iOS zoom on focus */
+  }
+
+  .record-button,
+  .start-button {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+
+  .mode-segment {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .mode-segment::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mode-chip {
+    min-height: 44px;
+    padding: 8px 16px;
+    flex: 0 0 auto;
+  }
+
+  /* Studio stacks: stage on top, panel rail becomes a bottom tab bar */
+  .studio {
+    flex-direction: column;
+  }
+
+  .stage {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .drawer-rail,
+  body.layout-bottom .drawer-rail {
+    order: 2;
+    flex: 0 0 auto;
+    flex-direction: row;
+    height: auto;
+    padding: 8px max(8px, env(safe-area-inset-right))
+      calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    gap: 6px;
+  }
+
+  .rail-btn,
+  body.layout-bottom .rail-btn {
+    flex: 1;
+    width: auto;
+    height: auto;
+    min-height: 52px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 2px;
+  }
+
+  .rail-btn small {
+    display: block;
+    font-size: 0.62rem;
+  }
+
+  body.rail-style-compact .rail-btn small {
+    display: block; /* labels matter more, not less, on a phone */
+  }
+
+  /* Drawer = bottom sheet above the tab bar, whichever layout was picked */
+  .drawer,
+  body.layout-bottom .drawer,
+  body.layout-expand .drawer {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    max-height: 68dvh;
+    transform: translateY(calc(100% + 96px));
+  }
+
+  .drawer.is-open,
+  body.layout-bottom .drawer.is-open {
+    transform: translateY(0);
+  }
+
+  body.layout-expand .drawer-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .drawer-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .drawer-panel {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 44px+ tap targets everywhere in panels */
+  .theme-chip,
+  .fx-chip,
+  .provider-chip,
+  .layout-chip,
+  .rate-btn,
+  .transport-btn,
+  .apply-button,
+  .import-button,
+  .flashlight-btn,
+  .intensity-segment button,
+  .onboard-btn,
+  .onboard-skip,
+  .preset-row button {
+    min-height: 44px;
+  }
+
+  .transport-btn {
+    min-width: 48px;
+  }
+
+  .accent-swatch {
+    width: 44px;
+    height: 44px;
+  }
+
+  .agent-chip {
+    min-height: 56px;
+  }
+
+  .field select,
+  .brain-row input,
+  .brain-settings input,
+  .preset-row input {
+    min-height: 44px;
+    font-size: 16px; /* prevent iOS focus zoom */
+  }
+
+  input[type='range'] {
+    min-height: 32px;
+    width: 100%;
+  }
+
+  .toggle-field {
+    min-height: 44px;
+    padding-bottom: 0;
+  }
+
+  .toggle-field input {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Rows stack instead of squeezing */
+  .beat-row,
+  .brain-row,
+  .preset-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .euclid-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Sequencer: 16 steps can't be 44px on a phone — scroll sideways
+     with honest 34px cells instead of un-tappable slivers. */
+  .seq-grid {
+    grid-template-columns: repeat(16, 34px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  .seq-cell {
+    min-height: 34px;
+  }
+
+  .slice-pads {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .slice-pad {
+    min-height: 56px;
+  }
+
+  #waveformCanvas {
+    touch-action: none; /* scrubbing must not scroll the sheet */
+  }
+
+  .beat-browser {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Onboarding fits a phone */
+  .onboard-backdrop {
+    padding: 12px;
+  }
+
+  .onboard-card {
+    width: calc(100vw - 24px);
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Landscape phones: reclaim vertical space for the stage */
+@media (pointer: coarse) and (max-height: 500px) {
+  .brand-text {
+    display: none;
+  }
+
+  .touch-chord,
+  .touch-drums {
+    min-height: 44px;
+  }
+
+  .drawer {
+    max-height: 82dvh;
+  }
+}
+
+/* Reduced motion: no pulses, floats, or slide transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

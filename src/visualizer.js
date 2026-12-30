@@ -37,7 +37,9 @@ export class CymaticsVisualizer {
 
   _resize() {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Cap DPR harder on phones/tablets — cymatics at 3x DPR is pure heat.
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const dpr = Math.min(coarse ? 1.5 : 2, window.devicePixelRatio || 1);
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);

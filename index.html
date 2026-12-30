@@ -2,7 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#04100b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>TurtleTunez — Gesture Studio</title>
     <meta
       name="description"
@@ -53,6 +57,9 @@
             <div class="camera-idle" id="cameraIdle">
               <div class="camera-idle-icon">▶</div>
               <p>Start the camera to play with your hands</p>
+              <p class="touch-hint">No camera? Touch &amp; drag the stage — left/right picks the chord, up/down is volume, sideways sweeps the filter.</p>
+              <p class="touch-hint">No camera? Touch &amp; drag the stage — left/right picks the chord, up/down is volume, sideways sweeps the filter.</p>
+              <p class="touch-hint">No camera? Touch &amp; drag the stage — left/right picks the chord, up/down is volume, sideways sweeps the filter.</p>
             </div>
           </div>
 
@@ -63,6 +70,48 @@
           </div>
 
           <div class="status-badge" id="statusBadge" role="status" aria-live="polite">Ready</div>
+
+          <!-- Touch play pad (phones/tablets): chord buttons = left hand / keys 1-7, drums = Space -->
+          <div class="touch-pad" id="touchPad" aria-label="Touch play pad">
+            <div class="touch-chords" role="group" aria-label="Chord degree">
+              <button type="button" class="touch-chord" data-degree="0">I</button>
+              <button type="button" class="touch-chord" data-degree="1">II</button>
+              <button type="button" class="touch-chord" data-degree="2">III</button>
+              <button type="button" class="touch-chord" data-degree="3">IV</button>
+              <button type="button" class="touch-chord" data-degree="4">V</button>
+              <button type="button" class="touch-chord" data-degree="5">VI</button>
+              <button type="button" class="touch-chord" data-degree="6">VII</button>
+            </div>
+            <button type="button" class="touch-drums" id="touchDrums" aria-pressed="false">🥁 Drums</button>
+          </div>
+
+          <!-- Touch play pad (phones/tablets): chord buttons = left hand / keys 1-7, drums = Space -->
+          <div class="touch-pad" id="touchPad" aria-label="Touch play pad">
+            <div class="touch-chords" role="group" aria-label="Chord degree">
+              <button type="button" class="touch-chord" data-degree="0">I</button>
+              <button type="button" class="touch-chord" data-degree="1">II</button>
+              <button type="button" class="touch-chord" data-degree="2">III</button>
+              <button type="button" class="touch-chord" data-degree="3">IV</button>
+              <button type="button" class="touch-chord" data-degree="4">V</button>
+              <button type="button" class="touch-chord" data-degree="5">VI</button>
+              <button type="button" class="touch-chord" data-degree="6">VII</button>
+            </div>
+            <button type="button" class="touch-drums" id="touchDrums" aria-pressed="false">🥁 Drums</button>
+          </div>
+
+          <!-- Touch play pad (phones/tablets): chord buttons = left hand / keys 1-7, drums = Space -->
+          <div class="touch-pad" id="touchPad" aria-label="Touch play pad">
+            <div class="touch-chords" role="group" aria-label="Chord degree">
+              <button type="button" class="touch-chord" data-degree="0">I</button>
+              <button type="button" class="touch-chord" data-degree="1">II</button>
+              <button type="button" class="touch-chord" data-degree="2">III</button>
+              <button type="button" class="touch-chord" data-degree="3">IV</button>
+              <button type="button" class="touch-chord" data-degree="4">V</button>
+              <button type="button" class="touch-chord" data-degree="5">VI</button>
+              <button type="button" class="touch-chord" data-degree="6">VII</button>
+            </div>
+            <button type="button" class="touch-drums" id="touchDrums" aria-pressed="false">🥁 Drums</button>
+          </div>
         </main>
 
         <!-- ======= Retractable drawer rail ======= -->
@@ -394,6 +443,36 @@
             </div>
 
             <div class="guide-box">
+              <h3>Touch (phone / tablet)</h3>
+              <ul>
+                <li><strong>Tap a chord pad (I–VII)</strong> play that chord, release to stop</li>
+                <li><strong>Touch &amp; drag the stage</strong> tap position picks the chord, drag up = louder, drag sideways = filter sweep</li>
+                <li><strong>🥁 Drums button</strong> drums on / off (same as Space)</li>
+                <li><strong>Tap the intro</strong> anywhere to enter the studio</li>
+              </ul>
+            </div>
+
+            <div class="guide-box">
+              <h3>Touch (phone / tablet)</h3>
+              <ul>
+                <li><strong>Tap a chord pad (I–VII)</strong> play that chord, release to stop</li>
+                <li><strong>Touch &amp; drag the stage</strong> tap position picks the chord, drag up = louder, drag sideways = filter sweep</li>
+                <li><strong>🥁 Drums button</strong> drums on / off (same as Space)</li>
+                <li><strong>Tap the intro</strong> anywhere to enter the studio</li>
+              </ul>
+            </div>
+
+            <div class="guide-box">
+              <h3>Touch (phone / tablet)</h3>
+              <ul>
+                <li><strong>Tap a chord pad (I–VII)</strong> play that chord, release to stop</li>
+                <li><strong>Touch &amp; drag the stage</strong> tap position picks the chord, drag up = louder, drag sideways = filter sweep</li>
+                <li><strong>🥁 Drums button</strong> drums on / off (same as Space)</li>
+                <li><strong>Tap the intro</strong> anywhere to enter the studio</li>
+              </ul>
+            </div>
+
+            <div class="guide-box">
               <h3>Keyboard</h3>
               <ul>
                 <li><strong>1–7</strong> chord degrees (I–VII)</li>
@@ -461,6 +540,45 @@
       #councilIntro a.ghost{background:transparent;color:#9dffe3;border:1px solid #00e5a0}
       #councilLinks{position:fixed;left:12px;bottom:12px;z-index:900;display:flex;gap:8px;font-family:system-ui,sans-serif}
       #councilLinks a{color:#9dffe3;background:rgba(4,16,11,.78);border:1px solid rgba(0,229,160,.6);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;text-decoration:none}
+      /* Mobile: 44px+ tap targets, notch safe-areas, stacked buttons */
+      #councilIntro{padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+      #councilIntro a,#councilIntro button{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+      #councilLinks{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;max-width:calc(100vw - 24px)}
+      #councilLinks a{min-height:44px;display:inline-flex;align-items:center}
+      @media (max-width:640px){
+        #councilIntro{justify-content:flex-start;padding-top:max(40px,env(safe-area-inset-top))}
+        #councilIntro h1{font-size:clamp(32px,11vw,48px)}
+        #councilIntro .ci-sub{letter-spacing:.24em}
+        #councilIntro .ci-btns{flex-direction:column;align-items:stretch;width:min(340px,100%)}
+        #councilIntro .ci-agents span{font-size:11px;padding:5px 9px}
+      }
+      @media (prefers-reduced-motion:reduce){#councilIntro{transition:none}}
+      /* Mobile: 44px+ tap targets, notch safe-areas, stacked buttons */
+      #councilIntro{padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+      #councilIntro a,#councilIntro button{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+      #councilLinks{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;max-width:calc(100vw - 24px)}
+      #councilLinks a{min-height:44px;display:inline-flex;align-items:center}
+      @media (max-width:640px){
+        #councilIntro{justify-content:flex-start;padding-top:max(40px,env(safe-area-inset-top))}
+        #councilIntro h1{font-size:clamp(32px,11vw,48px)}
+        #councilIntro .ci-sub{letter-spacing:.24em}
+        #councilIntro .ci-btns{flex-direction:column;align-items:stretch;width:min(340px,100%)}
+        #councilIntro .ci-agents span{font-size:11px;padding:5px 9px}
+      }
+      @media (prefers-reduced-motion:reduce){#councilIntro{transition:none}}
+      /* Mobile: 44px+ tap targets, notch safe-areas, stacked buttons */
+      #councilIntro{padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+      #councilIntro a,#councilIntro button{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+      #councilLinks{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;max-width:calc(100vw - 24px)}
+      #councilLinks a{min-height:44px;display:inline-flex;align-items:center}
+      @media (max-width:640px){
+        #councilIntro{justify-content:flex-start;padding-top:max(40px,env(safe-area-inset-top))}
+        #councilIntro h1{font-size:clamp(32px,11vw,48px)}
+        #councilIntro .ci-sub{letter-spacing:.24em}
+        #councilIntro .ci-btns{flex-direction:column;align-items:stretch;width:min(340px,100%)}
+        #councilIntro .ci-agents span{font-size:11px;padding:5px 9px}
+      }
+      @media (prefers-reduced-motion:reduce){#councilIntro{transition:none}}
     </style>
     <div id="councilIntro" role="dialog" aria-label="TurtleTunez by Shaddai Council">
       <div class="ci-in">
@@ -486,22 +604,29 @@
       const intro=document.getElementById('councilIntro');
       const dismiss=()=>{intro.style.opacity='0';setTimeout(()=>intro.remove(),720);};
       document.getElementById('councilEnter').addEventListener('click',dismiss);
+      // Tap anywhere on the intro (except the AgenC links) enters the studio.
+      intro.addEventListener('click',e=>{if(!e.target.closest('a'))dismiss();});
+      // Tap anywhere on the intro (except the AgenC links) enters the studio.
+      intro.addEventListener('click',e=>{if(!e.target.closest('a'))dismiss();});
+      // Tap anywhere on the intro (except the AgenC links) enters the studio.
+      intro.addEventListener('click',e=>{if(!e.target.closest('a'))dismiss();});
       addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();});
       // Cinematic Three.js swivel: camera orbits/turns around glowing rings.
       // CDN failure or reduced-motion never blocks the instrument.
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
         import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(THREE=>{
-          const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
-          renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+          const coarse=matchMedia('(pointer:coarse)').matches||innerWidth<820;
+          const renderer=new THREE.WebGLRenderer({alpha:true,antialias:!coarse,powerPreference:'low-power'});
+          renderer.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));
           renderer.setSize(innerWidth,innerHeight);
           intro.prepend(renderer.domElement);
           const scene=new THREE.Scene();
           const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
           const group=new THREE.Group();scene.add(group);
-          const core=new THREE.Mesh(new THREE.TorusKnotGeometry(1.15,.34,180,24),new THREE.MeshStandardMaterial({color:0x00e5a0,metalness:.75,roughness:.22,emissive:0x003d2a}));
+          const core=new THREE.Mesh(new THREE.TorusKnotGeometry(1.15,.34,coarse?90:180,coarse?14:24),new THREE.MeshStandardMaterial({color:0x00e5a0,metalness:.75,roughness:.22,emissive:0x003d2a}));
           group.add(core);
           for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1+i*.45,.025,12,160),new THREE.MeshBasicMaterial({color:i?0x9dffe3:0xffd27a}));ring.rotation.x=Math.PI/2.4+i*.35;ring.rotation.y=i*.6;group.add(ring);}
-          const pts=new THREE.BufferGeometry();const pos=new Float32Array(900*3);
+          const pts=new THREE.BufferGeometry();const pos=new Float32Array((coarse?350:900)*3);
           for(let i=0;i<pos.length;i++)pos[i]=(Math.random()-.5)*24;
           pts.setAttribute('position',new THREE.BufferAttribute(pos,3));
           scene.add(new THREE.Points(pts,new THREE.PointsMaterial({color:0x9dffe3,size:.045})));
@@ -510,8 +635,14 @@
           const rim=new THREE.PointLight(0xffd27a,55);rim.position.set(-5,-2,3);scene.add(rim);
           const clock=new THREE.Clock();let alive=true;
           new MutationObserver(()=>{if(!document.body.contains(intro)){alive=false;renderer.dispose();}}).observe(document.body,{childList:true});
+          addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+          addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+          addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
           (function turn(){
             if(!alive)return;requestAnimationFrame(turn);
+            if(document.hidden)return; // don't burn phone battery off-screen
+            if(document.hidden)return; // don't burn phone battery off-screen
+            if(document.hidden)return; // don't burn phone battery off-screen
             const t=clock.getElapsedTime();
             const a=t*.42; // slow cinematic swivel / orbit
             camera.position.set(Math.sin(a)*6.4,Math.sin(t*.31)*1.5+1.1,Math.cos(a)*6.4);
