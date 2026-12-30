@@ -1,4 +1,5 @@
 import './styles.css';
+import { showIntro } from './intro.js';
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import { DrumMachine } from './drum-machine.js';
 import { BassAgent, ArpAgent, PadAgent, StringsAgent } from './band-agents.js';
@@ -1947,3 +1948,7 @@ function applyModeFromHash() {
 window.addEventListener('hashchange', applyModeFromHash);
 applyModeFromHash();
 setStatus('Ready — pick a mode, then start the camera');
+
+showIntro();
+// Agent surface: Muse / Shaddai agents can drive the instrument.
+window.TurtleTunez = { version: '1.1.0', modes: MODES, setMode: applyMode, status: () => document.querySelector('#statusBadge')?.textContent || '' };
